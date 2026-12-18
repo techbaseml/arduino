@@ -1,0 +1,64 @@
+const int trig = 11;
+const int echo = 12;
+const int buzzer = 13;
+
+void setup() {
+  pinMode(trig, OUTPUT);
+  pinMode(echo, INPUT);
+  pinMode(buzzer, OUTPUT);
+  Serial.begin(9600);
+}
+
+void jingleBells() {
+  int melody[] = {
+    330, 330, 330,
+    330, 330, 330,
+    330, 392, 262, 294, 330,
+    349, 349, 349, 349,
+    349, 330, 330, 330,
+    330, 294, 294, 330, 294, 392
+  };
+
+  int duration[] = {
+    200, 200, 400,
+    200, 200, 400,
+    200, 200, 300, 100, 600,
+    200, 200, 300, 100,
+    200, 200, 200, 100,
+    100, 200, 200, 200, 400, 400
+  };
+
+  for (int i = 0; i < 24; i++) {
+    tone(buzzer, melody[i]);
+    delay(duration[i]);
+    noTone(buzzer);
+    delay(50);
+  }
+}
+
+bool played = false;
+
+void loop() {
+  digitalWrite(trig, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trig, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trig, LOW);
+
+  long time = pulseIn(echo, HIGH, 30000);
+  float distance = time * 0.0343 / 2;
+
+  Serial.println(distance);
+
+  if (time > 0 && distance <= 30) {
+    if (!played) {
+      played = true;
+      jingleBells();
+    }
+  } else {
+    played = false;
+    noTone(buzzer);
+  }
+
+  delay(100);
+}
